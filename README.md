@@ -73,7 +73,7 @@ Pour lancer les 45 tests automatiques, écrivez d'abord `DEMO=False` dans `.env`
 
 ## Comment ce projet a été réalisé
 
-Je suis Mathieu, étudiant en master d'imagerie médicale. Pendant mon stage à N'Djamena, j'ai vu des patients attendre longtemps leurs résultats, parce que les radiologues sont peu nombreux. C'est ce qui m'a donné l'idée de cette application.
+Je suis Mathieu BADOUM, étudiant en master d'imagerie médicale. Pendant mon stage à N'Djamena, j'ai vu des patients attendre longtemps leurs résultats, parce que les radiologues sont peu nombreux. C'est ce qui m'a donné l'idée de cette application.
 
 J'ai commencé seul, avec les premiers modèles et les premières pages en Django. Ensuite, j'ai utilisé l'assistant IA Claude, qui a écrit la plus grande partie du code. De mon côté, j'ai décrit le besoin, choisi les fonctions, testé chaque version et mis l'application en ligne.
 
