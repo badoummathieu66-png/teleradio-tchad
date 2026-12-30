@@ -1,0 +1,60 @@
+{% extends "examens/base.html" %}
+{% load static %}
+{% block titre %}Nouvel examen{% endblock %}
+
+{% block contenu %}
+<div class="titre-page"><h1>Nouvel examen</h1></div>
+
+<form class="formulaire" method="post" enctype="multipart/form-data" data-envoi="{% url 'envoi_fichiers' '00000000-0000-0000-0000-000000000000' %}">
+    {% csrf_token %}
+
+    <fieldset class="patient">
+        <legend>Patient</legend>
+        <div class="choix">
+            <label class="case"><input type="radio" name="mode_patient" value="existant" id="mode-existant" {% if not nouveau %}checked{% endif %}> Patient déjà enregistré</label>
+            <label class="case"><input type="radio" name="mode_patient" value="nouveau" id="mode-nouveau" {% if nouveau %}checked{% endif %}> Nouveau patient</label>
+        </div>
+        <div class="bloc-existant">{% include "examens/_champ.html" with champ=choix_patient %}</div>
+        <div class="bloc-nouveau">
+            {% include "examens/_champ.html" with champ=patient_form.nom %}
+            {% include "examens/_champ.html" with champ=patient_form.identifiant %}
+            <div class="deux-colonnes">
+                {% include "examens/_champ.html" with champ=patient_form.age %}
+                {% include "examens/_champ.html" with champ=patient_form.sexe %}
+            </div>
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>Bulletin du médecin</legend>
+        {% include "examens/_champ.html" with champ=examen_form.medecin_prescripteur %}
+        {% include "examens/_champ.html" with champ=examen_form.motif %}
+    </fieldset>
+
+    <fieldset>
+        <legend>Examen réalisé</legend>
+        {% include "examens/_champ.html" with champ=examen_form.type_examen %}
+        {% include "examens/_champ.html" with champ=examen_form.poids %}
+        <label class="case">{{ examen_form.urgent }} Examen urgent, à interpréter en premier</label>
+        {% include "examens/_envoi_fichiers.html" %}
+    </fieldset>
+
+    <fieldset>
+        <legend>Radiologue</legend>
+        {% include "examens/_champ.html" with champ=examen_form.radiologue_choisi %}
+    </fieldset>
+
+    <fieldset>
+        <legend>Technicien qui a réalisé l'examen</legend>
+        <div class="deux-colonnes">
+            {% include "examens/_champ.html" with champ=technicien_form.prenom %}
+            {% include "examens/_champ.html" with champ=technicien_form.nom %}
+        </div>
+        {% include "examens/_champ.html" with champ=technicien_form.email %}
+    </fieldset>
+
+    <button type="submit" class="bouton">Envoyer l'examen</button>
+</form>
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'examens/envoi.js' %}"></script>{% endblock %}

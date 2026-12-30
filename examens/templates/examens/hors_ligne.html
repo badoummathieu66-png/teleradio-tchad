@@ -1,0 +1,15 @@
+{% extends "examens/base.html" %}
+{% load static %}
+{% block titre %}Pas de connexion{% endblock %}
+
+{% block page %}
+<main class="connexion">
+    <div class="formulaire">
+        <img class="logo" src="{% static 'examens/logo.svg' %}" alt="">
+        <h1>Pas de connexion</h1>
+        <p>L'application ne peut pas joindre le serveur. Vérifiez Internet, puis réessayez.</p>
+        <p>Si vous étiez en train d'envoyer un examen, regardez dans « Mes examens » s'il est arrivé avant de recommencer.</p>
+        <a class="bouton large" href="{% url 'accueil' %}">Réessayer</a>
+    </div>
+</main>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "examens/base.html" %}
+{% block titre %}File d'attente{% endblock %}
+
+{% block contenu %}
+{% include "examens/_remplacements.html" %}
+<div data-actualiser="file">
+{% if mes_examens_en_cours %}
+<section class="section">
+    <h2>Mes examens en cours</h2>
+    <ul class="examens">
+        {% for examen in mes_examens_en_cours %}
+        <li {% if examen.urgent %}class="urgent"{% endif %}>{% include "examens/_ligne_examen.html" with action="rediger" %}</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+<div class="titre-page">
+    <h1>File d'attente</h1>
+    <span class="doux">Les urgences d'abord, puis les plus anciens</span>
+</div>
+{% if pour_un_confrere %}
+<p><a href="#confreres">Voir aussi : {{ pour_un_confrere|length }} examen{{ pour_un_confrere|length|pluralize }} envoyé{{ pour_un_confrere|length|pluralize }} à un autre radiologue</a></p>
+{% endif %}
+{% if examens %}
+<ul class="examens">
+    {% for examen in examens %}
+    <li {% if examen.urgent %}class="urgent"{% endif %}>{% include "examens/_ligne_examen.html" with action="ouvrir" %}</li>
+    {% endfor %}
+</ul>
+{% else %}
+<p class="vide">Aucun examen n'attend d'interprétation.</p>
+{% endif %}
+
+{% if pour_un_confrere %}
+<section class="section confreres" id="confreres">
+    <h2>Envoyés à un autre radiologue</h2>
+    <p class="doux">À prendre seulement si votre confrère n'est pas disponible.</p>
+    <ul class="examens">
+        {% for examen in pour_un_confrere %}
+        <li {% if examen.urgent %}class="urgent"{% endif %}>{% include "examens/_ligne_examen.html" with action="confrere" %}</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+</div>
+{% endblock %}

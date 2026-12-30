@@ -1,0 +1,13 @@
+{% extends "examens/base.html" %}
+{% block titre %}Supprimer les images{% endblock %}
+
+{% block contenu %}
+<div class="titre-page"><h1>Supprimer les images de cet examen ?</h1></div>
+<form class="formulaire" method="post">
+    {% csrf_token %}
+    <p><strong>{{ examen.get_type_examen_display }}, {{ examen.patient.designation }}</strong></p>
+    <p>Les images et vidéos seront supprimées définitivement. Le compte rendu reste disponible, avec l'image que le radiologue y a jointe.</p>
+    <button type="submit" class="bouton danger">Supprimer les images</button>
+    <a href="{% url 'mes_examens' %}" class="bouton secondaire">Annuler</a>
+</form>
+{% endblock %}

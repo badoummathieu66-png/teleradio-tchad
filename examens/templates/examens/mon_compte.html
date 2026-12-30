@@ -1,0 +1,14 @@
+{% extends "examens/base.html" %}
+{% block titre %}Mon compte{% endblock %}
+
+{% block contenu %}
+<div class="titre-page"><h1>Mon compte</h1></div>
+<form class="formulaire" method="post">
+    {% csrf_token %}
+    <p>Votre prénom et votre nom apparaissent sur les examens et les comptes rendus.</p>
+    {% include "examens/_champ.html" with champ=form.first_name %}
+    {% include "examens/_champ.html" with champ=form.last_name %}
+    {% include "examens/_champ.html" with champ=form.email %}
+    <button type="submit" class="bouton">Enregistrer</button>
+</form>
+{% endblock %}

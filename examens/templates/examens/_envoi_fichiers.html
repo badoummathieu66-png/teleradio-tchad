@@ -1,0 +1,12 @@
+{# Choix des fichiers et progression, utilisé avec envoi.js #}
+{% include "examens/_champ.html" with champ=fichiers_form.fichiers %}
+<p class="aide-fichiers" data-resume aria-live="polite"></p>
+<div class="message error" data-alerte role="alert" hidden></div>
+<div class="progression" data-progression hidden>
+    <progress max="100" value="0"></progress>
+    <span role="status"></span>
+</div>
+{% if fichiers_form.fictif %}
+<label class="case">{{ fichiers_form.fictif }} {{ fichiers_form.fictif.label }}</label>
+<div data-erreurs="fictif">{{ fichiers_form.fictif.errors }}</div>
+{% endif %}

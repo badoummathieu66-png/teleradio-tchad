@@ -1,0 +1,153 @@
+{% extends "examens/base.html" %}
+{% load static examens_tags %}
+{% block titre %}Examen {{ examen.id }}{% endblock %}
+
+{% block contenu %}
+<div class="titre-page">
+    <h1>{{ examen.get_type_examen_display }}, {{ examen.patient.designation }}
+        {% if examen.urgent %}<span class="etiquette urgent">Urgent</span>{% endif %}</h1>
+    <a href="{% url 'liste_examens' %}">Retour à la file d'attente</a>
+</div>
+
+<div class="lecture">
+    <section aria-label="Images">
+        {% if vues %}
+        <div class="visionneuse" data-visionneuse>
+            {% if fenetres %}
+            <div class="outils" role="group" aria-label="Fenêtre du scanner">
+                <span>Fenêtre</span>
+                <button type="button" data-fenetre="" aria-pressed="true">D'origine</button>
+                {% for cle, nom in fenetres %}<button type="button" data-fenetre="{{ cle }}" aria-pressed="false">{{ nom }}</button>{% endfor %}
+            </div>
+            {% endif %}
+            {% if vues|length > 1 %}
+            <div class="outils coupes">
+                <button type="button" data-action="precedente" aria-label="Image précédente">‹</button>
+                <input type="range" name="coupe" min="1" max="{{ vues|length }}" value="1" aria-label="Numéro de l'image">
+                <button type="button" data-action="suivante" aria-label="Image suivante">›</button>
+                <span data-numero aria-live="polite">1 sur {{ vues|length }}</span>
+            </div>
+            {% endif %}
+            <div class="scene" tabindex="0" aria-label="Image de l'examen. Touches plus et moins pour zoomer, flèches pour déplacer, zéro pour réinitialiser, Page haut et Page bas pour changer d'image.">
+                <img src="{{ vues.0.adresse }}" alt="Image de l'examen" draggable="false">
+            </div>
+            <p class="erreur-image" role="alert" hidden>Cette image ne peut pas être affichée ici. Téléchargez le fichier pour l'ouvrir avec un autre logiciel.</p>
+            {% for v in vues %}<data value="{{ v.adresse }}" data-id="{{ v.id }}" data-vue="{{ v.vue }}"{% if v.dicom %} data-dicom{% endif %}></data>{% endfor %}
+            <div class="outils">
+                <button type="button" data-action="moins" aria-label="Réduire">−</button>
+                <output aria-live="polite">100 %</output>
+                <button type="button" data-action="plus" aria-label="Agrandir">+</button>
+                <label>Luminosité <input type="range" name="luminosite" min="40" max="250" value="100"></label>
+                <label>Contraste <input type="range" name="contraste" min="40" max="300" value="100"></label>
+                <button type="button" data-action="negatif" aria-pressed="false">Négatif</button>
+                <button type="button" data-action="reinitialiser">Réinitialiser</button>
+                <button type="button" data-action="plein_ecran">Plein écran</button>
+                {% if peut_rediger %}<button type="button" data-action="joindre">Joindre au compte rendu</button>{% endif %}
+            </div>
+        </div>
+        {% if vues|length > 1 %}<p class="doux">Molette : changer d'image. Ctrl + molette : zoomer.</p>{% endif %}
+        {% endif %}
+
+        {% if dicoms %}
+        <div class="panneau">
+            <p>L'affichage dans le navigateur aide à lire l'examen. En cas de doute, ouvrez {{ dicoms|length|pluralize:"le fichier,les fichiers" }} d'origine avec un logiciel comme MicroDicom.
+                {% if nb_sans_image %}<br><strong>{{ nb_sans_image }} fichier{{ nb_sans_image|pluralize }} sans image affichable ici.</strong>{% endif %}</p>
+            {% if dicoms|length == 1 %}
+            <a class="bouton" href="{% url 'image_securisee' dicoms.0.id %}">Télécharger le fichier DICOM</a>
+            {% else %}
+            <a class="bouton" href="{% url 'dicom_zip' examen.id %}">Télécharger les {{ dicoms|length }} fichiers DICOM (.zip)</a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% for image in videos %}
+        <div class="visionneuse">
+            <video controls preload="metadata" src="{% url 'image_securisee' image.id %}">Votre navigateur ne peut pas lire cette vidéo.</video>
+        </div>
+        {% endfor %}
+
+        {% if not vues and not dicoms and not videos %}
+        <p class="vide">Aucune image n'est jointe à cet examen.</p>
+        {% endif %}
+    </section>
+
+    <aside class="panneau">
+        <dl class="infos">
+            <dt>Examen</dt><dd>N° {{ examen.id }}</dd>
+            <dt>Statut</dt><dd><span class="etiquette {{ examen.statut }}">{{ examen.get_statut_display }}</span></dd>
+            <dt>Nom</dt><dd><strong>{{ examen.patient.nom|default:"Non renseigné" }}</strong></dd>
+            {% if nom_dicom %}<dt>Nom dans le DICOM</dt><dd>{{ nom_dicom }}</dd>{% endif %}
+            <dt>Identifiant</dt><dd>{{ examen.patient.identifiant }}</dd>
+            <dt>Sexe et âge</dt><dd>{{ examen.patient.get_sexe_display }}, {{ examen.patient.age }} an{{ examen.patient.age|pluralize }}</dd>
+            <dt>Poids</dt><dd>{% if examen.poids %}{{ examen.poids }} kg{% else %}Non renseigné{% endif %}</dd>
+            <dt>Envoyé</dt><dd>{{ examen.date_creation|date:"j F Y à H:i" }}</dd>
+            <dt>Délai</dt><dd>{{ examen.delai|duree }}</dd>
+            <dt>Réalisé par</dt><dd>{{ examen.technicien }}{% if examen.technicien_email %}<br>{{ examen.technicien_email }}{% endif %}</dd>
+            {% if examen.medecin_prescripteur %}<dt>Prescripteur</dt><dd>{{ examen.medecin_prescripteur }}</dd>{% endif %}
+            {% if examen.motif %}<dt>Motif</dt><dd>{{ examen.motif|linebreaksbr }}</dd>{% endif %}
+        </dl>
+
+        {% if peut_rediger %}
+        <form method="post">
+            {% csrf_token %}
+            <h2>Compte rendu de {{ examen.patient.designation }}</h2>
+            {% include "examens/_champ.html" with champ=form.texte %}
+            {% include "examens/_champ.html" with champ=form.conclusion %}
+            {{ form.image_cle }}{{ form.image_vue }}{{ form.image_fenetre }}{{ form.image_cle.errors }}
+            {% if vues %}
+            <div class="image-jointe" data-image-jointe>
+                <img alt="Image jointe" hidden>
+                <span role="status">Aucune image jointe. Pour en ajouter une, utilisez « Joindre au compte rendu » sous l'image.</span>
+                <button type="button" hidden>Retirer</button>
+            </div>
+            {% endif %}
+            <p>Signé par <strong>Dr {{ request.user.get_full_name }}</strong>{% if request.user.email %}, {{ request.user.email }}{% endif %}<br>
+                <a href="{% url 'mon_compte' %}">Modifier avant de rédiger</a></p>
+            <button type="submit" class="bouton large">Envoyer le compte rendu</button>
+        </form>
+        <form method="post" action="{% url 'remettre_en_attente' examen.id %}" class="actions-secondaires">
+            {% csrf_token %}
+            <button type="submit" class="bouton secondaire large">Remettre en attente</button>
+        </form>
+
+        {% elif a_moi %}
+        <p>Pour rédiger, écrivez d'abord votre prénom et votre nom : ils signent le compte rendu.</p>
+        <a class="bouton large" href="{% url 'mon_compte' %}">Compléter mon compte</a>
+
+        {% elif examen.statut == 'en_attente' %}
+        {% if examen.radiologue_choisi and examen.radiologue_choisi != request.user %}
+        <p class="message warning">Le technicien a envoyé cet examen à {% include "examens/_radiologue.html" with compte=examen.radiologue_choisi %}. Prenez-le seulement si votre confrère n'est pas disponible : il sera prévenu.</p>
+        {% endif %}
+        <p>Une fois l'examen pris en charge, vous seul pourrez rédiger le compte rendu.</p>
+        <form method="post" action="{% url 'prendre_en_charge' examen.id %}">
+            {% csrf_token %}
+            <button type="submit" class="bouton large">Prendre en charge</button>
+        </form>
+
+        {% elif examen.statut == 'en_cours' %}
+        <p>Examen pris en charge par {{ examen.radiologue_compte.get_full_name|default:examen.radiologue_compte }}{% if examen.remplace %}, en l'absence de {% include "examens/_radiologue.html" with compte=examen.radiologue_choisi %}{% endif %}.</p>
+
+        {% elif examen.compte_rendu %}
+        <h2>Compte rendu</h2>
+        <p class="doux">Dr {{ examen.compte_rendu.radiologue }}, le {{ examen.compte_rendu.date_envoi|date:"j F Y à H:i" }}</p>
+        {{ examen.compte_rendu.texte|linebreaks }}
+        {% if examen.compte_rendu.conclusion %}<h2>Conclusion</h2>{{ examen.compte_rendu.conclusion|linebreaks }}{% endif %}
+        <a class="bouton secondaire large" href="{% url 'compte_rendu' examen.id %}">Voir le document</a>
+        {% endif %}
+
+        {% if autres_examens %}
+        <div class="autres-examens">
+            <h2>Autres examens de ce patient</h2>
+            <ul>
+                {% for autre in autres_examens %}
+                <li><a href="{% url 'detail_examen' autre.id %}">N° {{ autre.id }}, {{ autre.get_type_examen_display }} du {{ autre.date_creation|date:"j F Y" }}</a><br>
+                    <span class="doux">{{ autre.get_statut_display }}</span></li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+    </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'examens/visionneuse.js' %}"></script>{% endblock %}

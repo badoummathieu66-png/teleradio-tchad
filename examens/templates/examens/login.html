@@ -1,0 +1,27 @@
+{% extends "examens/base.html" %}
+{% load static %}
+{% block titre %}Connexion{% endblock %}
+
+{% block page %}
+<main class="connexion">
+    <form class="formulaire" method="post">
+        {% csrf_token %}
+        <img class="logo" src="{% static 'examens/logo.svg' %}" alt="">
+        <h1>Télé-Radio du Tchad</h1>
+        {% if form.errors %}
+        <div class="message error" role="alert">Nom d'utilisateur ou mot de passe incorrect.</div>
+        {% endif %}
+        <div class="champ">
+            <label for="id_username">Nom d'utilisateur</label>
+            <input type="text" name="username" id="id_username" autocomplete="username" autocapitalize="none" required autofocus>
+        </div>
+        <div class="champ">
+            <label for="id_password">Mot de passe</label>
+            <input type="password" name="password" id="id_password" autocomplete="current-password" required>
+        </div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button type="submit" class="bouton large">Se connecter</button>
+        <button type="button" class="bouton secondaire large installer" data-installer hidden>Installer l'application</button>
+    </form>
+</main>
+{% endblock %}

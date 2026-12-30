@@ -1,0 +1,12 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrastyle %}{{ block.super }}
+<link rel="icon" href="{% static 'examens/logo.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{% static 'examens/admin.css' %}">
+{% endblock %}
+
+{% block branding %}
+<img class="logo-admin" src="{% static 'examens/logo.svg' %}" alt="">
+{{ block.super }}
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "examens/base.html" %}
+{% load static %}
+{% block titre %}Ajouter des images{% endblock %}
+
+{% block contenu %}
+<div class="titre-page"><h1>Ajouter des images</h1></div>
+<form class="formulaire" method="post" enctype="multipart/form-data" data-envoi="{% url 'envoi_fichiers' '00000000-0000-0000-0000-000000000000' %}">
+    {% csrf_token %}
+    <p><strong>{{ examen.get_type_examen_display }}, {{ examen.patient.designation }}</strong><br>
+        <span class="doux">{{ examen.images.count }} fichier{{ examen.images.count|pluralize }} déjà envoyé{{ examen.images.count|pluralize }}</span></p>
+    {% include "examens/_envoi_fichiers.html" %}
+    <button type="submit" class="bouton">Ajouter à l'examen</button>
+    <a href="{% url 'mes_examens' %}" class="bouton secondaire">Annuler</a>
+</form>
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'examens/envoi.js' %}"></script>{% endblock %}

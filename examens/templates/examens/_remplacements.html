@@ -1,0 +1,17 @@
+{# Dit au radiologue choisi qu'un confrère a pris l'examen en son absence. #}
+<div data-actualiser="remplacements">
+{% if remplacements %}
+<form class="message remplacements" method="post" action="{% url 'remplacements_lus' %}">
+    {% csrf_token %}
+    <div>
+        <strong>En votre absence, un confrère a pris un examen qui vous était envoyé</strong>
+        <ul>
+            {% for examen in remplacements %}
+            <li><input type="hidden" name="examen" value="{{ examen.id }}"><a href="{% url 'detail_examen' examen.id %}">N° {{ examen.id }}, {{ examen.get_type_examen_display }}, {{ examen.patient.designation }}</a> : pris par {% include "examens/_radiologue.html" with compte=examen.radiologue_compte %} le {{ examen.date_prise_en_charge|date:"j F à H:i" }}. {% if examen.statut == 'interprete' %}Interprété.{% else %}Interprétation en cours.{% endif %}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    <button type="submit" class="bouton secondaire">J'ai compris</button>
+</form>
+{% endif %}
+</div>

@@ -1,0 +1,28 @@
+{% load examens_tags %}{# Une ligne de liste. Le bouton de droite est choisi par « action ». #}
+<div class="ligne">
+    <div class="delai">
+        {% if examen.statut == 'interprete' %}
+        <strong>{{ examen.delai|duree }}</strong>
+        <span>pour l'interprétation</span>
+        {% else %}
+        <strong>{{ examen.delai|duree }}</strong>
+        <span>depuis l'envoi</span>
+        {% with part=examen.delai|part_de_24h %}
+        <div class="jauge {% if part == 100 %}depasse{% endif %}" title="Barre pleine : 24 heures ou plus"><i style="width:{{ part }}%"></i></div>
+        {% endwith %}
+        {% endif %}
+    </div>
+    <div class="detail">
+        <span class="examen-nom">{{ examen.get_type_examen_display }}, {{ examen.patient.designation }}</span>
+        {% if examen.urgent %}<span class="etiquette urgent">Urgent</span>{% endif %}
+        {% if action == 'ouvrir' and examen.radiologue_choisi_id == request.user.id %}<span class="etiquette pour-vous">Envoyé à vous</span>{% endif %}
+        <div class="doux">
+            N° {{ examen.id }}, envoyé le {{ examen.date_creation|date:"j F Y à H:i" }}{% if action != 'suivi' %} par {{ examen.technicien }}{% endif %}{% if examen.medecin_prescripteur %}, prescrit par {{ examen.medecin_prescripteur }}{% endif %}
+        </div>
+        {% if action == 'suivi' or action == 'confrere' %}
+        <div class="doux">{% if examen.radiologue_compte %}Radiologue : {% include "examens/_radiologue.html" with compte=examen.radiologue_compte %}{% if examen.remplace %}, en l'absence de {% include "examens/_radiologue.html" with compte=examen.radiologue_choisi %}{% endif %}{% elif examen.radiologue_choisi %}Envoyé à {% include "examens/_radiologue.html" with compte=examen.radiologue_choisi %}{% elif examen.statut == 'en_attente' %}Envoyé à tous les radiologues{% endif %}</div>
+        {% endif %}
+    </div>
+    <span class="etiquette {{ examen.statut }}">{{ examen.get_statut_display }}</span>
+    <div class="action">{% if action == 'ouvrir' or action == 'confrere' %}<a class="bouton secondaire" href="{% url 'detail_examen' examen.id %}">Ouvrir</a>{% elif action == 'rediger' %}<a class="bouton" href="{% url 'detail_examen' examen.id %}">Rédiger</a>{% endif %}</div>
+</div>

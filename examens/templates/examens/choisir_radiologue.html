@@ -1,0 +1,13 @@
+{% extends "examens/base.html" %}
+{% block titre %}Changer le radiologue{% endblock %}
+
+{% block contenu %}
+<div class="titre-page"><h1>Changer le radiologue</h1></div>
+<form class="formulaire" method="post">
+    {% csrf_token %}
+    <p><strong>{{ examen.get_type_examen_display }}, {{ examen.patient.designation }}</strong></p>
+    {% include "examens/_champ.html" with champ=form.radiologue_choisi %}
+    <button type="submit" class="bouton">Enregistrer</button>
+    <a href="{% url 'mes_examens' %}" class="bouton secondaire">Annuler</a>
+</form>
+{% endblock %}

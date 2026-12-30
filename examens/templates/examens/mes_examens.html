@@ -1,0 +1,42 @@
+{% extends "examens/base.html" %}
+{% block titre %}Mes examens{% endblock %}
+
+{% block contenu %}
+<div class="titre-page">
+    <h1>Mes examens</h1>
+    <a class="bouton" href="{% url 'ajouter_examen' %}">Nouvel examen</a>
+</div>
+{% if examens %}
+<ul class="examens">
+    {% for examen in examens %}
+    <li {% if examen.urgent %}class="urgent"{% endif %}>
+        {% include "examens/_ligne_examen.html" with action="suivi" %}
+        {% if examen.statut != 'interprete' %}
+        <p class="complement">{{ examen.images.all|length }} fichier{{ examen.images.all|length|pluralize }} envoyé{{ examen.images.all|length|pluralize }}.
+            <a href="{% url 'ajouter_images' examen.id %}">Ajouter des images</a>
+            {% if examen.statut == 'en_attente' %}<a href="{% url 'choisir_radiologue' examen.id %}">Changer le radiologue</a>{% endif %}</p>
+        {% endif %}
+        {% if examen.compte_rendu %}
+        <details class="rapport">
+            <summary>Lire le compte rendu</summary>
+            <div class="rapport-texte">
+                <p>Patient : <strong>{{ examen.patient.designation }}</strong></p>
+                <p class="doux">Dr {{ examen.compte_rendu.radiologue }}, le {{ examen.compte_rendu.date_envoi|date:"j F Y à H:i" }}</p>
+                {{ examen.compte_rendu.texte|linebreaks }}
+                {% if examen.compte_rendu.conclusion %}<p><strong>Conclusion</strong></p>{{ examen.compte_rendu.conclusion|linebreaks }}{% endif %}
+                <p><a class="bouton" href="{% url 'compte_rendu' examen.id %}">Ouvrir le document pour le médecin prescripteur</a></p>
+                {% if examen.images.all %}
+                <a href="{% url 'supprimer_fichiers_examen' examen.id %}">Supprimer les images pour libérer de l'espace</a>
+                {% else %}
+                <span class="doux">Aucune image conservée.</span>
+                {% endif %}
+            </div>
+        </details>
+        {% endif %}
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p class="vide">Vous n'avez encore envoyé aucun examen. Commencez avec « Nouvel examen ».</p>
+{% endif %}
+{% endblock %}

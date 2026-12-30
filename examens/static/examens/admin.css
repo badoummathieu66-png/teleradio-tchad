@@ -1,0 +1,37 @@
+/* Couleurs de l'espace d'administration, les mêmes que dans style.css */
+@font-face {
+  font-family: "Archivo";
+  src: url("archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+html[data-theme], :root {
+  --primary: #1a4fa3;
+  --secondary: #002664;
+  --header-bg: #ffffff;
+  --header-color: #4d626f;
+  --header-branding-color: #002664;
+  --header-link-color: #002664;
+  --breadcrumbs-bg: #00174a;
+  --breadcrumbs-fg: #d3e6f1;
+  --breadcrumbs-link-fg: #ffffff;
+  --button-bg: #1a4fa3;
+  --button-hover-bg: #002664;
+  --default-button-bg: #002664;
+  --default-button-hover-bg: #1a4fa3;
+  --font-family-primary: "Archivo", system-ui, sans-serif;
+}
+/* Les trois bandes du drapeau */
+#header {
+  border-top: 8px solid;
+  border-image: linear-gradient(to right, #002664 33.33%, #fecb00 33.33% 66.66%, #c60c30 66.66%) 8;
+}
+/* Titres de section en bleu plein */
+.module caption, .module h2, .inline-group h2 { background: #002664; color: #ffffff; }
+#nav-sidebar .current-app .section:link, #nav-sidebar .current-app .section:visited,
+.module caption a.section:link, .module caption a.section:visited { color: #ffffff; }
+#recent-actions-module h2 { background: transparent; color: inherit; }
+#branding { display: flex; align-items: center; gap: 12px; }
+#site-name a:link, #site-name a:visited { color: #002664; font-weight: 700; }
+.logo-admin { width: 36px; height: 36px; }
+.login .logo-admin { width: 44px; height: 44px; }

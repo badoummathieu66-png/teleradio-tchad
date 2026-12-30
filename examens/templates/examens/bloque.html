@@ -1,0 +1,12 @@
+{% extends "examens/base.html" %}
+{% block titre %}Connexion bloquée{% endblock %}
+
+{% block page %}
+<main class="connexion">
+    <div class="formulaire">
+        <h1>Connexion bloquée</h1>
+        <p>Il y a eu trop d'essais avec un mauvais mot de passe. Réessayez dans une heure, ou demandez à l'administrateur de changer votre mot de passe.</p>
+        <a href="{% url 'login' %}">Retour à la connexion</a>
+    </div>
+</main>
+{% endblock %}

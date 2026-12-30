@@ -1,0 +1,62 @@
+{% extends "examens/base.html" %}
+{% load static %}
+{% block titre %}Compte rendu n° {{ examen.id }}{% endblock %}
+
+{% block contenu %}
+<div class="barre-document">
+    <button type="button" class="bouton" data-imprimer>Imprimer ou enregistrer en PDF</button>
+    {% if est_technicien and examen.technicien_compte_id == request.user.id %}<a href="{% url 'mes_examens' %}">Retour à mes examens</a>{% else %}<a href="{% url 'detail_examen' examen.id %}">Retour à l'examen</a>{% endif %}
+</div>
+
+<article class="document">
+    <header>
+        <img src="{% static 'examens/logo.svg' %}" alt="">
+        <strong>Télé-Radio du Tchad</strong>
+        <span>Examen n° {{ examen.id }}</span>
+    </header>
+
+    {% if demo %}<p class="document-demo">Démonstration : patient inventé, document sans valeur médicale</p>{% endif %}
+
+    <h1>Compte rendu : {{ examen.get_type_examen_display }}</h1>
+
+    <dl class="identite">
+        <div class="nom"><dt>Patient</dt><dd>{{ patient.nom|default:"Nom non renseigné" }}</dd></div>
+        <div><dt>Identifiant</dt><dd>{{ patient.identifiant }}</dd></div>
+        <div><dt>Sexe</dt><dd>{{ patient.get_sexe_display }}</dd></div>
+        <div><dt>Âge</dt><dd>{{ patient.age }} an{{ patient.age|pluralize }}</dd></div>
+        {% if examen.poids %}<div><dt>Poids</dt><dd>{{ examen.poids }} kg</dd></div>{% endif %}
+        <div><dt>Examen envoyé le</dt><dd>{{ examen.date_creation|date:"j F Y" }}</dd></div>
+        {% if examen.medecin_prescripteur %}<div><dt>Médecin prescripteur</dt><dd>{{ examen.medecin_prescripteur }}</dd></div>{% endif %}
+        <div><dt>Réalisé par</dt><dd>{{ examen.technicien }}</dd></div>
+    </dl>
+
+    {% if examen.motif %}
+    <h2>Motif de l'examen</h2>
+    {{ examen.motif|linebreaks }}
+    {% endif %}
+
+    <h2>Résultats</h2>
+    {{ rapport.texte|linebreaks }}
+
+    {% if rapport.conclusion %}
+    <section class="conclusion">
+        <h2>Conclusion</h2>
+        {{ rapport.conclusion|linebreaks }}
+    </section>
+    {% endif %}
+
+    {% if image %}
+    <figure>
+        <img src="{{ image }}" alt="Image choisie par le radiologue">
+        <figcaption><strong>{{ patient.designation }}, examen n° {{ examen.id }}</strong><br>Image choisie par le radiologue. Elle illustre le compte rendu et ne remplace pas l'examen complet.</figcaption>
+    </figure>
+    {% endif %}
+
+    <footer>
+        <p>Patient : {{ patient.designation }}, examen n° {{ examen.id }}<br>Interprété par <strong>Dr {{ rapport.radiologue }}</strong>{% if rapport.radiologue_email %}, {{ rapport.radiologue_email }}{% endif %}<br>le {{ rapport.date_envoi|date:"j F Y à H:i" }}</p>
+        <p>Signature et cachet</p>
+    </footer>
+</article>
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'examens/imprimer.js' %}"></script>{% endblock %}

@@ -1,0 +1,67 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titre %}Accueil{% endblock %} | Télé-Radio du Tchad</title>
+    <link rel="icon" href="{% static 'examens/logo.svg' %}" type="image/svg+xml">
+    <link rel="manifest" href="{% url 'manifeste' %}">
+    <link rel="apple-touch-icon" href="{% static 'examens/icone-apple-180.png' %}">
+    <meta name="theme-color" content="#002664">
+    <link rel="stylesheet" href="{% static 'examens/style.css' %}">
+</head>
+<body{% if est_radiologue %} data-alertes="{% url 'alertes' %}" data-utilisateur="{{ request.user.id }}"{% endif %}>
+{% if demo %}<p class="bandeau-demo">Démonstration</p>{% endif %}
+{% block page %}
+    <header class="entete">
+        <div class="entete-contenu">
+            <a class="marque" href="{% url 'accueil' %}">
+                <img src="{% static 'examens/logo.svg' %}" alt="">Télé-Radio du Tchad
+            </a>
+            {% with page=request.resolver_match.url_name %}
+            <nav class="menu" aria-label="Menu principal">
+                <a href="{% url 'accueil' %}" {% if page == 'accueil' %}aria-current="page"{% endif %}>Tableau de bord</a>
+                {% if est_radiologue %}
+                <a href="{% url 'liste_examens' %}" {% if page == 'liste_examens' %}aria-current="page"{% endif %}>
+                    File d'attente
+                    <span class="compteur {% if nb_urgents %}urgent{% endif %}" data-compteur {% if not nb_attente %}hidden{% endif %}>{{ nb_attente }}</span>
+                </a>
+                {% endif %}
+                {% if est_technicien %}
+                <a href="{% url 'ajouter_examen' %}" {% if page == 'ajouter_examen' %}aria-current="page"{% endif %}>Nouvel examen</a>
+                <a href="{% url 'mes_examens' %}" {% if page == 'mes_examens' %}aria-current="page"{% endif %}>Mes examens</a>
+                {% endif %}
+                <a class="mobile" href="{% url 'mon_compte' %}" {% if page == 'mon_compte' %}aria-current="page"{% endif %}>Mon compte</a>
+                {% if request.user.is_staff %}<a href="{% url 'admin:index' %}">Administration</a>{% endif %}
+            </nav>
+            {% endwith %}
+            <div class="compte">
+                <button type="button" data-installer hidden>Installer</button>
+                {% if est_radiologue %}<button type="button" data-son aria-pressed="true" title="Son pour les examens urgents">Son activé</button>{% endif %}
+                <a class="nom" href="{% url 'mon_compte' %}">{{ request.user.get_full_name|default:request.user.username }}</a>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit">Se déconnecter</button>
+                </form>
+            </div>
+        </div>
+    </header>
+    <main class="page">
+        {% if est_radiologue %}
+        <div class="alerte-examen" data-alerte-examen role="alert" hidden>
+            <span></span>
+            <a href="{% url 'liste_examens' %}">Voir la file d'attente</a>
+            <button type="button">Fermer</button>
+        </div>
+        {% endif %}
+        {% for message in messages %}
+        <div class="message {{ message.tags }}" role="status">{{ message }}</div>
+        {% endfor %}
+        {% block contenu %}{% endblock %}
+    </main>
+{% endblock %}
+<script src="{% static 'examens/pwa.js' %}"></script>
+{% if est_radiologue %}<script src="{% static 'examens/alertes.js' %}"></script>{% endif %}
+{% block scripts %}{% endblock %}
+</body>
+</html>
