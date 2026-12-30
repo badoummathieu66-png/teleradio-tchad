@@ -8,7 +8,7 @@ Application web de téléradiologie : un technicien envoie un examen d'imagerie,
 
 ## Le problème
 
-Au Tchad, les radiologues sont peu nombreux. Des patients attendent parfois plus de 24 heures l'interprétation de leur scanner ou de leur radiographie, et des images circulent par messagerie, sans suivi ni confidentialité.
+Au Tchad, les radiologues sont peu nombreux. Des patients attendent parfois plus de 24 heures l'interprétation de leur scanner ou de leur radiographie.
 
 Ce projet est né de ce constat, fait pendant un stage en imagerie médicale à N'Djamena.
 
