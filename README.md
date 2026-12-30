@@ -73,4 +73,14 @@ Pour lancer les 45 tests automatiques, écrivez d'abord `DEMO=False` dans `.env`
 
 ## Comment ce projet a été réalisé
 
-L'idée, le besoin métier, les choix de fonctionnement, les essais et la mise en ligne sont de Mathieu, étudiant en master d'imagerie médicale, qui avait commencé l'application (premiers modèles et premières pages Django). La plus grande partie du code actuel a été écrite avec l'assistant IA Claude, à partir de ses demandes et de ses retours, et de ceux d'un technicien.
+Je suis Mathieu, étudiant en master d'imagerie médicale. Pendant mon stage à N'Djamena, j'ai vu des patients attendre longtemps leurs résultats, parce que les radiologues sont peu nombreux. C'est ce qui m'a donné l'idée de cette application.
+
+J'ai commencé seul, avec les premiers modèles et les premières pages en Django. Ensuite, j'ai utilisé l'assistant IA Claude, qui a écrit la plus grande partie du code. De mon côté, j'ai décrit le besoin, choisi les fonctions, testé chaque version et mis l'application en ligne.
+
+Un ami technicien m'a proposé deux améliorations : l'envoi des gros scanners et le choix du radiologue. J'ai aussi voulu qu'un confrère puisse remplacer un radiologue absent, pour que le patient n'attende pas.
+
+## Ce que j'ai appris
+
+Ce projet m'a vraiment plu et m'a donné le goût de programmer. Je me suis familiarisé avec VS Code, et j'ai appris à mieux travailler avec l'IA : écrire une demande claire, tester le résultat, puis demander des corrections.
+
+Pendant la formation, j'ai aussi travaillé avec Excel avancé, SQL, Power BI et Python (Anaconda, Jupyter Notebook, NumPy et Matplotlib).
